@@ -18,13 +18,13 @@ readable on GitHub without cloning the repo.
 ## The result so far
 
 The daily record, [results/LIVE.md](results/LIVE.md), holds the running
-scores of every forecast made since 2026-08-03. On the 75 days that both
-N-HiTS and persistence forecast, as of 2026-10-21, N-HiTS is the current
-leader with a mean error on daily average volatility of 0.1565, against
-0.2576 for persistence, about a 39% improvement. On the same days HAR
+scores of every forecast made since 2026-08-03. On the 114 days that both
+N-HiTS and persistence forecast, as of 2026-11-29, N-HiTS is the current
+leader with a mean error on daily average volatility of 0.1873, against
+0.2808 for persistence, about a 33% improvement. On the same days HAR
 (heterogeneous autoregressive), the published standard baseline in
-volatility forecasting, had a mean error of 0.2369. N-HiTS's error is
-about 34% below HAR's.
+volatility forecasting, had a mean error of 0.2441. N-HiTS's error is
+about 23% below HAR's.
 
 ![day by day: forecast, realized, persistence](results/figures/fig_live_daily.png)
 
@@ -39,8 +39,8 @@ model's forecast of the 24-hour average with the average that occurred.
 The error is the log of realized over forecast value, sign ignored, so a
 forecast 20% off counts the same on a quiet day as on a spike day. A day
 is fully resolved once all 24 of its hours have been observed. The
-0.1565 for N-HiTS and the 0.2576 for persistence are that error averaged
-over the 75 fully resolved days both models forecast.
+0.1873 for N-HiTS and the 0.2808 for persistence are that error averaged
+over the 114 fully resolved days both models forecast.
 
 The forecast of the 24-hour average in that comparison is built from
 each hour's expected value. A model's forecast for each hour is a band
@@ -51,11 +51,11 @@ with a few very large hours and none below zero. The average of a
 right-skewed quantity sits above its median, so an average of the 24
 medians would run below the realized average.
 
-The 95% interval on the 39% runs from 20% to 58%. That interval is the
+The 95% interval on the 33% runs from 19% to 47%. That interval is the
 range the true lead could plausibly sit in given the day-to-day noise,
 computed as if each day were independent of the last. It stays above
-zero, indicating that on those 75 days the lead over persistence is
-larger than day-to-day noise would explain. In LIVE.md's table the 39%
+zero, indicating that on those 114 days the lead over persistence is
+larger than day-to-day noise would explain. In LIVE.md's table the 33%
 is N-HiTS's day_skill, with the interval stated under the table.
 
 ## Getting the daily forecast
@@ -252,11 +252,11 @@ and XGBoost had stopped one hour before the origin hour. The daily
 record's score of each day's average had used each model's hourly
 medians rather than its expected values, which put the day forecasts
 of N-HiTS and XGBoost about 10% under the realized average. Every day
-already in the record is now scored with expected values, including
-the 75 days in the result above. Every forecast from 2026-10-23 on
-comes from the updated release. [docs/history.md][history] describes
-the tuning, the additional updates that were implemented alongside,
-and the most recent backtest run.
+already in the record is now scored with expected values, so all 114
+days in the result above are scored the same way. Every forecast from
+2026-10-23 on comes from the updated release. [docs/history.md][history]
+describes the tuning, the additional updates that were implemented
+alongside, and the most recent backtest run.
 
 [report]: results/REPORT.md
 [history]: docs/history.md
@@ -431,8 +431,8 @@ backtest engine never hands a model data past its forecast origin.
 
 ## Limitations
 
-- The daily record is 78 scored days as of 2026-10-21. N-HiTS joined
-  the daily run three days after the others, so it has 75 of them. The
+- The daily record is 117 scored days as of 2026-11-29. N-HiTS joined
+  the daily run three days after the others, so it has 114 of them. The
   LIVE.md results table is noisy but will likely become more stable as
   samples grow. The models changed once, in the release that took
   effect with the 2026-10-23 forecast, and from then the table mixes
