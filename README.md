@@ -26,6 +26,15 @@ leader with a mean error on daily average volatility of 0.1873, against
 volatility forecasting, had a mean error of 0.2441. N-HiTS's error is
 about 23% below HAR's.
 
+Those 114 days span a release on 2026-10-22 that changed the settings of
+three models and fixed a defect in the inputs of HAR and XGBoost. On the
+37 of those days that were forecast since the release, the mean error
+was 0.2566 for N-HiTS, 0.2694 for HAR, and 0.3374 for persistence.
+N-HiTS's error on those days is about 24% below persistence's and about
+5% below HAR's. XGBoost, another of the eight models, had the lowest
+error on those days, 0.2300, and over all 114 days its error of 0.1882
+is close behind N-HiTS's 0.1873.
+
 ![day by day: forecast, realized, persistence](results/figures/fig_live_daily.png)
 
 The figure above is the record day by day for the leading model. It
