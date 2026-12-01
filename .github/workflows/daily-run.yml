@@ -50,10 +50,19 @@ jobs:
           git checkout -B master origin/master
       # Any commit in the last thirty, not only the newest: an edit
       # pushed after the day's run must not make a fallback re-run it.
+      # A scheduled run that starts before 11:00 UTC is the previous
+      # day's 11:15 or 11:45 fallback, fired so late it crossed midnight
+      # UTC (2026-12-01, both at 00:05 and 00:21). Today's origin hour
+      # has not closed, so it skips rather than fail in fixed_origin. A
+      # dispatch that early still runs and fails, so a misfiring Task
+      # Scheduler entry stays visible.
       - name: Skip when today's run has already committed
         id: today
         run: |
-          if git log -30 --format=%s | grep -q "^Daily run $(date -u +%F)"; then
+          if [ "$GITHUB_EVENT_NAME" = "schedule" ] && [ $((10#$(date -u +%H))) -lt 11 ]; then
+            echo "Scheduled run fired before 11:00 UTC; it belongs to the previous day."
+            echo "done=true" >> "$GITHUB_OUTPUT"
+          elif git log -30 --format=%s | grep -q "^Daily run $(date -u +%F)"; then
             echo "done=true" >> "$GITHUB_OUTPUT"
           else
             echo "done=false" >> "$GITHUB_OUTPUT"
