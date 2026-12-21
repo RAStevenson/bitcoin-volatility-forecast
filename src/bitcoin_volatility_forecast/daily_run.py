@@ -45,25 +45,36 @@ def _load(path, columns):
     return log
 
 
-def fixed_origin(hourly, now=None):
+def logged_origins():
+    """The origins that already have forecast rows in the log, as a set
+    of UTC timestamps, for fixed_origin to tell a missing day from a
+    logged one."""
+    return set(_load(FORECAST_LOG, LOG_COLUMNS)["origin"])
+
+
+def fixed_origin(hourly, logged, now=None):
     """The forecast origin for a run at now: today's ORIGIN_HOUR_UTC
-    hour, which must have completed, the same clock hour every day. A
-    run that starts hours late therefore forecasts the window an on-time
-    run would have and sees no data past it, which keeps every day of
-    the record on one window. Raises if that hour has not closed yet,
-    because yesterday's forecast is already logged and the run would
-    still commit the extended series and scoring under today's date,
-    which the workflow's skip guard reads as the day's run, so the
-    on-time run would be skipped and today's forecast never logged.
-    Raises if the series has no
-    realized value at that hour, because forecasting from a substitute
-    origin would put that day on a different window, and a visible
-    failure is what the record should show."""
+    hour once it has completed, the same clock hour every day. A run
+    that starts hours late therefore forecasts the window an on-time run
+    would have and sees no data past it, which keeps every day of the
+    record on one window. Before today's origin hour has closed, a run
+    makes yesterday's forecast if yesterday has no origin in logged,
+    the set of origins already in the forecast log: a late forecast is
+    better than a missing one, and the timing audit lists the day as
+    late either way. Raises if today's hour has not closed and yesterday
+    is already logged, since there is nothing to forecast yet. Raises if
+    the series has no realized value at the origin hour, because
+    forecasting from a substitute origin would put that day on a
+    different window, and a visible failure is what the record should
+    show."""
     now = pd.Timestamp.now(tz="UTC") if now is None else now
     origin = now.floor("D") + pd.Timedelta(hours=ORIGIN_HOUR_UTC)
     if origin + pd.Timedelta(hours=1) > now:
-        raise ValueError(f"the origin hour {origin:%H:%M} UTC has not closed "
-                         f"yet; run after {origin + pd.Timedelta(hours=1):%H:%M} UTC")
+        previous_origin = origin - pd.Timedelta(days=1)
+        if previous_origin in logged:
+            raise ValueError(f"the origin hour {origin:%H:%M} UTC has not closed "
+                             f"yet; run after {origin + pd.Timedelta(hours=1):%H:%M} UTC")
+        origin = previous_origin
     if origin not in hourly.index or pd.isna(hourly.loc[origin, "log_rv"]):
         raise ValueError(f"no realized value at the origin hour {origin}")
     return origin

@@ -166,7 +166,7 @@ def main():
     # never the hour the run happens to start in, so a late start changes
     # nothing about which data the models see.
     print("[daily] choosing the origin hour", flush=True)
-    origin = daily_run.fixed_origin(hourly)
+    origin = daily_run.fixed_origin(hourly, daily_run.logged_origins())
     print("[daily] fitting every model and logging its 24-hour forecast", flush=True)
     n_rows_logged = daily_run.log_forecasts(features, origin)
     print(f"  forecast rows logged: {n_rows_logged} (origin {origin})")
@@ -188,10 +188,16 @@ def main():
     write_review(hourly)
 
     print("[daily] committing and pushing", flush=True)
-    day = pd.Timestamp.now(tz="UTC").date()
+    # The commit is named for the origin's day, not the clock's: a late
+    # run after midnight UTC makes the previous day's forecast, and the
+    # workflow's skip guard must not read it as the new day's run. Its
+    # start time then carries the date too.
+    day = origin.date()
+    started_at = (f"{started:%H:%M}" if started.date() == day
+                  else f"{started:%Y-%m-%d %H:%M}")
     commit_message = (f"Daily run {day}: {n_rows_logged} forecast rows logged, "
                       f"{n_rows_resolved} resolved; origin {origin:%H:%M} UTC; "
-                      f"trigger {trigger}, started {started:%H:%M} UTC")
+                      f"trigger {trigger}, started {started_at} UTC")
     _commit_push(commit_message, args.no_commit, args.no_push)
     print("[daily] done")
 

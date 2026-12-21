@@ -50,19 +50,22 @@ jobs:
           git checkout -B master origin/master
       # Any commit in the last thirty, not only the newest: an edit
       # pushed after the day's run must not make a fallback re-run it.
-      # A scheduled run that starts before 11:00 UTC is the previous
-      # day's 11:15 or 11:45 fallback, fired so late it crossed midnight
-      # UTC (2026-12-01, both at 00:05 and 00:21). Today's origin hour
-      # has not closed, so it skips rather than fail in fixed_origin. A
-      # dispatch that early still runs and fails, so a misfiring Task
-      # Scheduler entry stays visible.
-      - name: Skip when today's run has already committed
+      # Before 11:00 UTC today's origin hour has not closed, so a run
+      # then belongs to the previous day: it makes that day's forecast
+      # late if none was committed (fixed_origin), and skips if one was.
+      # This covers a fallback fired so late it crossed midnight UTC
+      # (2026-12-01, both at 00:05 and 00:21). The run's commit is named
+      # for its origin's day, which is the day this guard looks for.
+      - name: Skip when the day's run has already committed
         id: today
         run: |
-          if [ "$GITHUB_EVENT_NAME" = "schedule" ] && [ $((10#$(date -u +%H))) -lt 11 ]; then
-            echo "Scheduled run fired before 11:00 UTC; it belongs to the previous day."
-            echo "done=true" >> "$GITHUB_OUTPUT"
-          elif git log -30 --format=%s | grep -q "^Daily run $(date -u +%F)"; then
+          if [ $((10#$(date -u +%H))) -lt 11 ]; then
+            day=$(date -u -d yesterday +%F)
+          else
+            day=$(date -u +%F)
+          fi
+          if git log -30 --format=%s | grep -q "^Daily run $day"; then
+            echo "The $day run has already committed."
             echo "done=true" >> "$GITHUB_OUTPUT"
           else
             echo "done=false" >> "$GITHUB_OUTPUT"

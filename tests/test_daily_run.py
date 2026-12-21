@@ -204,15 +204,40 @@ def test_fixed_origin_is_the_same_clock_hour_whenever_the_run_starts():
                                tz="UTC")
     hourly = pd.DataFrame({"log_rv": 0.0}, index=timestamps)
     ten_utc = pd.Timestamp("2026-09-27 10:00", tz="UTC")
+    day_before = ten_utc - pd.Timedelta(days=1)
     for start in ("2026-09-27 11:15", "2026-09-27 15:38", "2026-09-27 23:59"):
-        assert daily_run.fixed_origin(hourly, pd.Timestamp(start, tz="UTC")) == ten_utc
-    # before the 10:00 hour has closed there is nothing to forecast
+        assert daily_run.fixed_origin(hourly, set(), pd.Timestamp(start, tz="UTC")) == ten_utc
+    # before the 10:00 hour has closed, with yesterday logged, there is
+    # nothing to forecast
     with pytest.raises(ValueError, match="has not closed"):
-        daily_run.fixed_origin(hourly, pd.Timestamp("2026-09-27 10:59", tz="UTC"))
+        daily_run.fixed_origin(hourly, {day_before},
+                               pd.Timestamp("2026-09-27 10:59", tz="UTC"))
     # a missing value at the origin hour is a visible failure, not a substitute
     hourly.loc[ten_utc, "log_rv"] = float("nan")
     with pytest.raises(ValueError):
-        daily_run.fixed_origin(hourly, pd.Timestamp("2026-09-27 11:15", tz="UTC"))
+        daily_run.fixed_origin(hourly, set(), pd.Timestamp("2026-09-27 11:15", tz="UTC"))
+
+
+def test_fixed_origin_makes_a_missing_yesterday_late_rather_than_never():
+    # A run after midnight UTC, with no forecast logged for the day that
+    # just ended, forecasts that day from its own 10:00 origin.
+    timestamps = pd.date_range("2026-12-19 00:00", "2026-12-21 01:00", freq="h",
+                               tz="UTC")
+    hourly = pd.DataFrame({"log_rv": 0.0}, index=timestamps)
+    dec_19 = pd.Timestamp("2026-12-19 10:00", tz="UTC")
+    dec_20 = pd.Timestamp("2026-12-20 10:00", tz="UTC")
+    run_start = pd.Timestamp("2026-12-21 01:05", tz="UTC")
+    assert daily_run.fixed_origin(hourly, {dec_19}, run_start) == dec_20
+    with pytest.raises(ValueError, match="has not closed"):
+        daily_run.fixed_origin(hourly, {dec_19, dec_20}, run_start)
+
+
+def test_logged_origins_reads_the_forecast_log(logs_in_tmp):
+    assert daily_run.logged_origins() == set()
+    hourly = _frame()
+    origin = hourly.index[-30]
+    daily_run.log_forecasts(build_features(hourly), origin)
+    assert daily_run.logged_origins() == {origin}
 
 
 def test_live_report_written(logs_in_tmp):

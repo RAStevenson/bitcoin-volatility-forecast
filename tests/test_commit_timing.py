@@ -49,6 +49,12 @@ def test_run_note_reads_the_trigger_from_the_subject():
         "schedule, started 15:38 UTC")
     assert note == ("The run that committed it was started by GitHub's "
                     "scheduled trigger at 15:38 UTC.")
+    # a late run after midnight UTC records its start date too
+    late_note = commit_timing.run_note(
+        "Daily run 2026-12-20: 192 rows; origin 10:00 UTC; trigger "
+        "workflow_dispatch, started 2026-12-21 01:05 UTC")
+    assert late_note == ("The run that committed it was started by a dispatch "
+                         "from the author's machine at 2026-12-21 01:05 UTC.")
     assert commit_timing.run_note("Daily run 2026-09-03: 192 rows") is None
     assert commit_timing.run_note("") is None
 

@@ -100,7 +100,10 @@ def run_note(subject):
     commit subject since 2026-09-28, or None for a subject without them.
     A late day with no entry in LATE_COMMIT_REASONS gets this sentence,
     so a delayed trigger explains itself in TIMING.md."""
-    match = re.search(r"trigger (\S+), started (\d\d:\d\d) UTC", subject or "")
+    # The start time carries its date when the run started on a later
+    # day than its origin (a late run after midnight UTC).
+    match = re.search(r"trigger (\S+), started ((?:\d{4}-\d\d-\d\d )?\d\d:\d\d) UTC",
+                      subject or "")
     if not match:
         return None
     trigger_description = _TRIGGER_WORDS.get(match.group(1), match.group(1))
