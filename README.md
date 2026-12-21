@@ -149,10 +149,11 @@ hourly realized volatility built from those minute-to-minute price
 changes (1-minute log returns) is annualized, so its values sit on
 the per-year scale volatility is usually quoted in. A value of 0.60
 means 60% a year, the fluctuation to expect over a year if every
-hour fluctuated like this one. An hour missing more than a quarter
-of its minutes is marked missing (NaN) rather than treated as quiet.
-The hourly series is committed, in data/hourly_rv.csv, and grows by
-24 rows a day. Each daily run fetches only the minutes since the
+hour fluctuated like this one. A minute with no trades counts as
+missing. An hour that keeps fewer than 45 of its 60 one-minute price
+changes is marked missing (NaN) rather than treated as quiet. The
+hourly series is committed, in data/hourly_rv.csv, and grows by 24
+rows a day. Each daily run fetches only the minutes since the
 series' last hour, builds the new hours from them, and stores no
 minutes. The backfill script rebuilds the full minute history from
 Coinbase for the backtest, resuming from its last saved candle.
@@ -392,9 +393,14 @@ covers include that session. The origin hour closes at 11:00, and
 its first target hour ends at 12:00 UTC, so a run that starts on
 time and takes its usual three and a half minutes commits with
 about forty minutes to spare. A run that commits after that is
-listed in [TIMING.md][timing] by the audit, with what started it and
-when, read from its commit message. A run that fails leaves no
-commit that day, and the gap is visible in the history.
+listed in [TIMING.md][timing] by the audit, with the reason it was
+late. Where no reason has been written down, the entry says what
+started the run and when, read from its commit message. A run that
+fails leaves no commit for its day. A run started before 11:00 UTC
+the next morning can still make that day's forecast from that
+day's 10:00 UTC hour, and the audit lists it as late. If no run
+makes it by then, the day has no forecast, and the gap is visible
+in the history.
 
 [workflow]: .github/workflows/daily-run.yml
 

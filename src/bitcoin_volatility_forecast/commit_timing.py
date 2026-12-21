@@ -22,6 +22,16 @@ COMMIT_MARK = "@@commit "
 LATE_COMMIT_REASONS = {
     "2026-09-03": "The machine that ran the daily job had an unplanned "
                   "restart.",
+    "2026-12-20": "Coinbase's minute-by-minute price data showed no trades "
+                  "between 16:04 and 18:13 UTC on 2026-12-19. The volatility "
+                  "calculation counted those minutes as quiet and gave the "
+                  "17:00 hour a volatility of exactly zero. The models are "
+                  "fit on the log of volatility, and the log of zero has no "
+                  "finite value. XGBoost, one of the eight models, could not "
+                  "be fit on it, so every run on 2026-12-20 failed. Since "
+                  "2026-12-21 the calculation counts a minute with no trades "
+                  "as missing, and the 16:00 and 17:00 hours are now marked "
+                  "missing.",
 }
 
 
