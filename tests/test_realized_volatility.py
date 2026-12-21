@@ -58,7 +58,7 @@ def test_halt_minutes_with_zero_volume_do_not_count_as_calm():
     closes[halted] = closes.loc["2026-01-01 01:04+00:00"]
     volume[halted] = 0.0
     hourly = _rv_with_volume(closes, volume)
-    assert np.isnan(hourly.loc["2026-01-01 01:00+00:00", "rv"])
+    assert pd.isna(hourly.loc["2026-01-01 01:00+00:00", "rv"])
     assert np.isfinite(hourly["log_rv"].dropna()).all()
     # the halted hour keeps its close, the last traded price
     assert hourly.loc["2026-01-01 01:00+00:00", "close"] == closes.loc["2026-01-01 01:04+00:00"]
@@ -71,7 +71,7 @@ def test_fully_halted_hour_is_nan_with_a_close():
     closes[halted] = closes.loc["2026-01-01 00:59+00:00"]
     volume[halted] = 0.0
     hourly = _rv_with_volume(closes, volume)
-    assert np.isnan(hourly.loc["2026-01-01 01:00+00:00", "rv"])
+    assert pd.isna(hourly.loc["2026-01-01 01:00+00:00", "rv"])
     assert hourly.loc["2026-01-01 01:00+00:00", "close"] == closes.loc["2026-01-01 00:59+00:00"]
 
 
