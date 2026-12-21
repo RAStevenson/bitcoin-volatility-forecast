@@ -24,8 +24,9 @@ def main():
     # and an unknown flag stops the script before it touches any data.
     argparse.ArgumentParser(description=__doc__).parse_args()
     minutes = minute_store.load_minutes()
-    minute_close = minutes.set_index("time")["close"]
-    hourly = complete_hours(hourly_realized_vol(minute_close), pd.Timestamp.now(tz="UTC"))
+    minutes = minutes.set_index("time")
+    hourly = complete_hours(hourly_realized_vol(minutes["close"], minutes["volume"]),
+                            pd.Timestamp.now(tz="UTC"))
     save_hourly(hourly)
     print("hours:", len(hourly))
     print("nan hours:", int(hourly["rv"].isna().sum()))

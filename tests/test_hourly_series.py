@@ -10,7 +10,7 @@ def _minutes(start, n_minutes, log_return=0.001):
     minute_times = pd.date_range(start, periods=n_minutes, freq="min", tz="UTC")
     return pd.DataFrame({"time": minute_times,
                          "close": 100 * np.exp(np.arange(n_minutes) * log_return),
-                         "low": 0.0, "high": 0.0, "open": 0.0, "volume": 0.0})
+                         "low": 0.0, "high": 0.0, "open": 0.0, "volume": 1.0})
 
 
 def _stored(tmp_path, monkeypatch):
@@ -19,7 +19,8 @@ def _stored(tmp_path, monkeypatch):
     file's lines."""
     monkeypatch.setattr(hourly_series, "HOURLY_PATH", tmp_path / "hourly_rv.csv")
     seed_minutes = _minutes("2026-01-01 00:00", 120)
-    hourly_series.save_hourly(hourly_realized_vol(seed_minutes.set_index("time")["close"]))
+    seed_minutes = seed_minutes.set_index("time")
+    hourly_series.save_hourly(hourly_realized_vol(seed_minutes["close"], seed_minutes["volume"]))
     return (tmp_path / "hourly_rv.csv").read_text().splitlines()
 
 

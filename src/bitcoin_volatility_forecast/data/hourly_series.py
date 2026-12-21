@@ -67,7 +67,8 @@ def update_hourly(now=None, fetch=None):
                     now.floor("min"), MINUTE_SECONDS)
     if minutes.empty:
         return stored, float(stored["close"].dropna().iloc[-1]), 0
-    rebuilt = hourly_realized_vol(minutes.set_index("time")["close"])
+    minutes = minutes.set_index("time")
+    rebuilt = hourly_realized_vol(minutes["close"], minutes["volume"])
     rebuilt = complete_hours(rebuilt[rebuilt.index >= last_stored_hour], now)
     merged = pd.concat([stored[stored.index < last_stored_hour], rebuilt])
     hour_grid = pd.date_range(merged.index.min(), merged.index.max(), freq="h",
