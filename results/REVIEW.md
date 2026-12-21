@@ -3,7 +3,7 @@
 **The forecast was on target.** The nhits forecast averaged 61% annualized volatility over the 24 hours; realized averaged 66%, 1.08x the forecast. The forecast counts as on target when the realized volatility averages within a factor of 1.5 of the forecast, above or below it.
 
 - 20 of 24 hours landed inside the 90% band (2 above it, 2 below). A calibrated band holds about 22 of 24.
-- Across all models the day's mean absolute log error was 0.306, in the middle third of 137 scored days (median day 0.348).
+- Across all models the day's mean absolute log error was 0.306, in the middle third of 138 scored days (median day 0.347).
 - Among the models, prophet had the smallest mean absolute log error that day and har the largest. Some models forecast too high and others too low.
 
 Largest hourly errors (local time, America/Chicago):
